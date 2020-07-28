@@ -35,11 +35,11 @@ Modifying the regions of the extracted descriptor...
 
 This means that _me_cleaner_ has modified the original descriptor with this layout
 
-![before](http://oi65.tinypic.com/10rn12d.jpg)
+![before](img/regions_before.svg)
 
 to this new one, where the BIOS region is 4.9 MB bigger than before.
 
-![after](http://oi67.tinypic.com/2nkrkoi.jpg)
+![after](img/regions_after.svg)
 
 Three files should have been generated:
  * `out.bin`, a flashable full image with the original layout (which we don't need)

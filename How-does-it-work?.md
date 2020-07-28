@@ -47,7 +47,7 @@ In June 2017 I updated me_cleaner to adapt it to the changes introduced by ME 11
 
 Thanks to the work of [Positive Technologies](https://www.ptsecurity.com), in August 2017 a new way of [disabling Intel ME has been found](http://blog.ptsecurity.com/2017/08/disabling-intel-me.html): it appears that Intel put a "kill-switch" for Intel ME in the PCHSTRP (the configuration section of the Flash Descriptor) for the U.S. government's High Assurance Platform (HAP) program. This bit (for ME >= 11) and the MeAltDisable bit (for ME < 11, discovered by Igor Skochinsky) gave us [a new way to disable Intel ME](https://github.com/corna/me_cleaner/wiki/HAP-AltMeDisable-bit).
 
-## How can I be sure that all the bad stuff is not in a ROM inside the CPU?
+## How can I be sure that all the bad stuff is not in a ROM?
 
 We can never be sure about this, but, thanks to the [Igor's 2014 presentation](https://recon.cx/2014/slides/Recon%202014%20Skochinsky.pdf) (slide 18), we can suppose that the code inside the internal ROM is just the code responsible for the very basic initialization of Intel ME, plus some low-level libraries).
 
@@ -92,7 +92,7 @@ With the `-S`/`-s` options, _me_cleaner_ sets the HAP (for ME >= 11) or MeAltDis
 
 This is the simplified structure of a partition header:
 
-![Partition structure](http://oi64.tinypic.com/bhlkdg.jpg)
+![Partition structure](img/ME_partition_structure.svg)
 
 As you can see the partition is not signed directly, instead all the modules are hashed and the modules manifests (that contain the hashes) are signed. This means that modify a module doesn't invalidate the signature, but only its hash.
 
@@ -110,7 +110,7 @@ Therefore Intel ME:
 
 With ME 11 things have changed, but the signing scheme is more or less the same; here's the integrity scheme (from [Positive Technologies - Intel ME: The Way of the Static Analysis - TROOPERS17](https://www.troopers.de/downloads/troopers17/TR17_ME11_Static.pdf)):
 
-![ME11 Partition Structure](http://i67.tinypic.com/2gublo0.png)
+![ME11 Partition Structure](img/ME11_signature_structure.png)
 
 As you can see, things are a bit more complex but the overall concept is the same: one RSA signature over the hash chains of the modules. As before, the hashes are not checked all at once but only when needed, allowing us to remove some modules without problem. Unfortunately it seems that the hashes of the modules `rbe`, `bup`, `kernel` and `syslib` are checked together, increasing the number of the fundamental modules to four.
 
@@ -125,8 +125,8 @@ And, by the way
 ## Cool, how can I apply it?
 
 Before flashing the modified image you should understand the implications of such modification.
-First you should understand that this tool does not reimplement **anything**, it only wipes parts of a basic component of your processor, so keep in mind:
- * Currently `me_cleaner` **DOES NOT** work on platforms with Intel Boot Guard in `verified boot` mode, see [here](https://github.com/corna/me_cleaner/issues/6)
+First you should understand that this tool does not reimplement **anything**, it only wipes parts of a basic component of your system, so keep in mind:
+ * It is not clear if _me_cleaner_ can work on platforms with Intel Boot Guard in `verified boot` mode, see [here](https://github.com/corna/me_cleaner/issues/6)
  * Even if this tool has been tested with your system, it does not mean that this modification is safe, so be prepared for a brick!
  * Intel ME doesn't only provide some services (that you may or may not use), but it also does low-level stuff (like silicon workaround, thermal management, fan control...). Luckily, no user has reported any side effect so far (as many of these features aren't used anymore, they are implemented by something else or they are executed in the modules not removed by _me_cleaner_).
  * Often the ME region is not writeable by software: in these cases you need an external programmer to write the modified firmware.
